@@ -1,25 +1,38 @@
-"""Write one empty coffee mug text message to the entry file."""
+#!/usr/bin/env python3
+"""What an empty coffee cup would text you at 3 PM.
 
-from pathlib import Path
+The mug texts like a neglected coworker: it names how long it has
+been empty, measures the refill it never got in ounces of coffee
+against ounces of resentment, and sets a deadline tied to the
+owner's fading afternoon brain.
+"""
 
 ENTRY = (
-    "hi, it's your mug: empty since noon, holding 0oz of coffee and "
-    "12oz of resentment. refill me before your 3pm brain clocks out too."
+    "hi, it's your mug: empty since noon, holding 0oz of coffee "
+    "and 12oz of resentment. refill me before your 3pm brain clocks out too."
 )
 
 
-def self_check(text: str) -> bool:
-    return 1 <= len(text) <= 160 and bool(text.strip())
+def self_check():
+    """Guard the gate: one line, at most 160 characters, joke intact."""
+    assert "\n" not in ENTRY
+    assert 0 < len(ENTRY) <= 160
+    assert "0oz of coffee" in ENTRY
+    assert "12oz of resentment" in ENTRY
+    assert ENTRY.endswith("clocks out too.")
 
 
-def main() -> None:
-    assert self_check(ENTRY)
+def write_entry(path):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(ENTRY + "\n")
+
+
+def main():
+    self_check()
     try:
-        output = Path("/output/entry.txt")
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(ENTRY, encoding="utf-8")
+        write_entry("/output/entry.txt")
     except OSError:
-        Path("./entry.txt").write_text(ENTRY, encoding="utf-8")
+        write_entry("./entry.txt")
 
 
 if __name__ == "__main__":
